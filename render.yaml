@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: hati-company-signal-dashboard
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: APP_USER_AGENT
+        value: HatiCompanySignals/1.0 (personal dashboard; contact: render-deploy)
+      - key: OPENDART_API_KEY
+        sync: false

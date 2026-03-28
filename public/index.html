@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>기업 구조 변화 시그널 대시보드</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>기업 구조 변화 시그널 대시보드</h1>
+        <p class="sub">티커 기준으로 재무 전환점, 현금흐름 개선, 수주/점유율 프록시, 52주 신고가 괴리율을 한 번에 봅니다.</p>
+      </div>
+      <div class="badge-group">
+        <span class="badge">US: SEC + Yahoo Finance</span>
+        <span class="badge">KR: OpenDART + Yahoo Finance</span>
+      </div>
+    </header>
+
+    <section class="panel controls">
+      <div class="grid">
+        <label>
+          <span>시장</span>
+          <select id="market">
+            <option value="US">미국</option>
+            <option value="KR">한국</option>
+          </select>
+        </label>
+        <label>
+          <span>티커</span>
+          <input id="symbol" placeholder="예: AAPL / 005930" value="AAPL" />
+        </label>
+        <label>
+          <span>비교 경쟁사 티커</span>
+          <input id="peers" placeholder="예: MSFT,GOOGL,NVDA" value="MSFT,GOOGL,AMZN" />
+        </label>
+        <div class="actions">
+          <button id="analyzeBtn">분석 실행</button>
+        </div>
+      </div>
+      <div class="help">
+        <strong>참고</strong> 한국 시장은 서버 환경변수에 <code>OPENDART_API_KEY</code>가 필요합니다. 시장점유율은 경쟁사 티커 바스켓 대비 매출 비중 프록시로 계산됩니다.
+      </div>
+    </section>
+
+    <section id="status" class="status hidden"></section>
+
+    <section class="summary-grid">
+      <article class="panel metric-card">
+        <h3>현재가</h3>
+        <div id="currentPrice" class="metric-value">-</div>
+        <div id="priceMeta" class="metric-meta">-</div>
+      </article>
+      <article class="panel metric-card">
+        <h3>52주 신고가 대비</h3>
+        <div id="distanceHigh" class="metric-value">-</div>
+        <div id="high52Meta" class="metric-meta">-</div>
+      </article>
+      <article class="panel metric-card">
+        <h3>매출 증가율 변화율</h3>
+        <div id="revAccel" class="metric-value">-</div>
+        <div id="revAccelMeta" class="metric-meta">-</div>
+      </article>
+      <article class="panel metric-card">
+        <h3>영업이익률 전환점</h3>
+        <div id="opInflect" class="metric-value">-</div>
+        <div id="opInflectMeta" class="metric-meta">-</div>
+      </article>
+      <article class="panel metric-card">
+        <h3>현금흐름 개선</h3>
+        <div id="cfoImprove" class="metric-value">-</div>
+        <div id="cfoImproveMeta" class="metric-meta">-</div>
+      </article>
+      <article class="panel metric-card">
+        <h3>수주잔고/수주 프록시</h3>
+        <div id="backlogMetric" class="metric-value">-</div>
+        <div id="backlogMeta" class="metric-meta">-</div>
+      </article>
+      <article class="panel metric-card wide">
+        <h3>시장 점유율 구조 변화 프록시</h3>
+        <div id="shareMetric" class="metric-value">-</div>
+        <div id="shareMeta" class="metric-meta">-</div>
+      </article>
+    </section>
+
+    <section class="two-col">
+      <article class="panel chart-card">
+        <h3>주가와 52주 고점</h3>
+        <canvas id="priceChart"></canvas>
+      </article>
+      <article class="panel chart-card">
+        <h3>분기 매출 / 영업이익률 / 영업CF마진</h3>
+        <canvas id="fundChart"></canvas>
+      </article>
+    </section>
+
+    <section class="two-col">
+      <article class="panel chart-card">
+        <h3>매출 YoY 성장률과 변화율</h3>
+        <canvas id="growthChart"></canvas>
+      </article>
+      <article class="panel chart-card">
+        <h3>시장 점유율 프록시 추이</h3>
+        <canvas id="shareChart"></canvas>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h3>자동 해석</h3>
+      <div id="companyLine" class="company-line">-</div>
+      <ul id="verdictList" class="verdict-list"></ul>
+      <div id="notes" class="notes"></div>
+    </section>
+
+    <section class="panel">
+      <h3>분기 데이터 표</h3>
+      <div class="table-wrap">
+        <table id="seriesTable">
+          <thead>
+            <tr>
+              <th>분기</th>
+              <th>매출</th>
+              <th>매출 YoY</th>
+              <th>영업이익</th>
+              <th>영업이익률</th>
+              <th>영업CF</th>
+              <th>영업CF YoY</th>
+              <th>영업CF마진</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
